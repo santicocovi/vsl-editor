@@ -114,4 +114,5 @@ Reporte al cliente: qué se corrigió, qué se verificó, decisiones de contenid
 | Subtítulo pisando CTA / tarjeta | Subtítulo baja a y 975 (tarjeta) / 1030 (CTA) |
 | Frame congelado / negro al final | `end_src`: imagen real hasta antes de que el orador se mueva |
 | Palabra que se pierde al comprimir una pausa ("Second, I want" sin "I") | `build_edl` rescata palabras timeadas dentro de una pausa comprimida (solo dentro de una toma, nunca en sus bordes) |
+| Audio desfasado de la imagen en la segunda mitad (crudo de celular, fps variable) | `render_cut` corta video por tiempo y fuerza 30 fps constantes; chequear `avg_frame_rate` del crudo con ffprobe |
 | Duplicados del transcriptor ("an an", "Of Of") | Comparar con la transcripción de control: si ella oye una sola, `word_drop` del duplicado (sin cortar video) |

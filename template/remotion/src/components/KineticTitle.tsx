@@ -45,7 +45,7 @@ export const AnimatedWord: React.FC<{text: string; frame: number; style: RLine['
     tx = interpolate(t, [0, 5], [-10, 0], {...C, easing: outCubic});
   }
   let shown = text;
-  if (countUp) {
+  if (countUp && /[0-9]/.test(text)) {   // only the word that carries the number ("20" in "20 pounds")
     const target = parseInt(text.replace(/[^0-9]/g, ''), 10);
     const v = Math.round(interpolate(t, [-4, 16], [0, target], {...C, easing: outCubic}));
     shown = text.replace(/[0-9][0-9,]*/, v.toLocaleString('en-US'));

@@ -40,7 +40,7 @@ export const resolveGraphic = (g: GraphicSpec, words: Word[], searchFrom = 0): R
       const n = NUM[normalize(tw)] ?? normalize(tw);
       let hit = -1;
       for (let k = ptr; k <= Math.min(words.length - 1, ptr + 22); k++) {
-        if (words[k].norm === n || (n.length > 3 && words[k].norm.startsWith(n)) || (words[k].norm.length > 3 && n.startsWith(words[k].norm))) {hit = k; break;}
+        if (words[k].norm === n || words[k].norm === normalize(tw) || (n.length > 3 && words[k].norm.startsWith(n)) || (words[k].norm.length > 3 && n.startsWith(words[k].norm))) {hit = k; break;}
       }
       if (hit >= 0) {shown.push(hit); ptr = hit + 1; lastFrame = f(words[hit].s); return {text: tw, frame: lastFrame};}
       // part of a compound word already matched (e.g. POST / MENOPAUSAL): follow the previous word by 5 frames

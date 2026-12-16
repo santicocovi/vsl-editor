@@ -13,7 +13,9 @@ for s in E["segments"]:
     parts.append((round(si * FPS), round(so * FPS)))
 fc, n = [], len(parts)
 for i, (fi, fo) in enumerate(parts):
-    fc.append(f"[0:v]trim=start_frame={fi}:end_frame={fo},setpts=PTS-STARTPTS[v{i}]")
+    # cut video by TIME (same as audio) and force constant 30 fps: phone recordings are often variable frame rate,
+    # and cutting by frame number then drifts the picture away from the sound (Jacqueline, dic 2026)
+    fc.append(f"[0:v]trim=start={fi/FPS}:end={fo/FPS},setpts=PTS-STARTPTS,fps={FPS},trim=end_frame={fo-fi}[v{i}]")
     d = (fo - fi) / FPS
     fc.append(f"[0:a]atrim=start={fi/FPS}:end={fo/FPS},asetpts=PTS-STARTPTS,afade=t=in:d=0.004,afade=t=out:st={d-0.004:.4f}:d=0.004[a{i}]")
 fc.append("".join(f"[v{i}][a{i}]" for i in range(n)) + f"concat=n={n}:v=1:a=1[vc][ac]")
