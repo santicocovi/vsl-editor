@@ -20,7 +20,14 @@ for i, (fi, fo) in enumerate(parts):
     fc.append(f"[0:a]atrim=start={fi/FPS}:end={fo/FPS},asetpts=PTS-STARTPTS,afade=t=in:d=0.004,afade=t=out:st={d-0.004:.4f}:d=0.004[a{i}]")
 fc.append("".join(f"[v{i}][a{i}]" for i in range(n)) + f"concat=n={n}:v=1:a=1[vc][ac]")
 fc.append(f"[vc]{grade},format=yuv420p[vo]")
-fc.append("[ac]highpass=f=80,acompressor=threshold=-22dB:ratio=2.5:attack=8:release=120:makeup=2[ao]")
+# Voice cleanup (classic DSP, no AI on the voice): low cut, spectral noise reduction, gentle expander in the pauses,
+# EQ (less boom, more presence), then compression. Tuned on Jacqueline (room noise -41 dBFS): pauses -39 -> -54 dBFS
+# after -14 LUFS, voice brightness kept. Per-project override: _work/audio_filter.txt (measure with scripts/measure_noise.py).
+import os
+CLEAN = (open("_work/audio_filter.txt").read().strip() if os.path.exists("_work/audio_filter.txt") else
+         "highpass=f=90:poles=2,afftdn=nr=30:nf=-38:tn=1,agate=threshold=0.018:ratio=4:range=0.12:attack=4:release=220:knee=4,"
+         "equalizer=f=250:t=q:w=1:g=-2,equalizer=f=4000:t=q:w=1.2:g=2")
+fc.append(f"[ac]{CLEAN},acompressor=threshold=-22dB:ratio=2.5:attack=8:release=120:makeup=2[ao]")
 cmd = ["ffmpeg", "-v", "error", "-y", "-i", E["source"], "-filter_complex", ";".join(fc), "-map", "[vo]", "-map", "[ao]",
        "-r", str(FPS), "-c:v", "libx264", "-crf", "16", "-preset", "medium", "-g", "15", "-c:a", "pcm_s16le", "-ar", "48000", out.replace(".mp4", ".mov") if out.endswith(".mov") else out]
 if out.endswith(".mp4"):

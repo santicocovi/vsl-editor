@@ -18,6 +18,7 @@ Todo lo medido está en `reference/STYLE_GUIDE.md` (lenguaje visual) y `referenc
 - Subtítulos: máx. 2 líneas, mín. 0,5 s, nunca sobre la cara, sin punto final, sin "!" ni guiones. Se ocultan **solo las palabras** que un gráfico muestra.
 - Música/SFX: solo con licencia comercial o generados (`scripts/gen_audio.py`). Anotar el origen en `client.config.json`.
 - Export: 1920x1080, 30 fps, H.264, AAC 48 kHz, ≈ −14 LUFS.
+- Audio de voz limpio: `render_cut` aplica limpieza clásica (highpass, reducción espectral `afftdn`, expansor suave en pausas, EQ, compresión), sin IA. Medir con `scripts/measure_noise.py` antes del corte y escuchar un antes/después.
 - Disco: usar proxies, no guardar secuencias de frames, borrar solo los temporales propios.
 - Datos del usuario: nunca a servicios externos.
 
@@ -67,7 +68,8 @@ Si el cliente trae referencias distintas: medir, no estimar (`analyze_video.py`,
 4. **Escaneo por frase del crudo**: `python _work/scripts/qc_restarts.py Crudo/RAW.mp4 > _work/qc/raw_phrases.txt`. Cada frase se transcribe sola: así aparecen las tomas repetidas que whisper con contexto esconde. Es el "guion" para elegir tomas.
 5. Escribir `_work/edl_plan.json`: `keeps` = `[inicio_primera_palabra, fin_última_palabra, toma, motivo]` en segundos del crudo, en orden. Mejor toma por frase; sacar arranques en falso, repeticiones, notas al editor; nunca cortar palabras ni respiraciones a la mitad; elegir empalmes en límites de frase.
 6. Números y precios: re-escuchar con 2 modelos (`check_numbers.py`). Si el orador dice algo contradictorio (p. ej. "$300" y "$299"), se muestra como lo dice y se avisa.
-7. `python _work/scripts/build_edl.py` → `_work/edl.json` + `_work/words_out.json`. Las pausas se comprimen solo si quedan piezas ≥ 1,5 s (`MIN_PIECE`).
+7. Ruido de sala: `python _work/scripts/measure_noise.py Crudo/RAW.mp4` (escribe `_work/audio_filter.txt` solo si la sala es muy silenciosa o muy ruidosa; si no, cadena por defecto de `render_cut`). Armar un antes/después de 15 s y mandarlo con la muestra.
+7b. `python _work/scripts/build_edl.py` → `_work/edl.json` + `_work/words_out.json`. Las pausas se comprimen solo si quedan piezas ≥ 1,5 s (`MIN_PIECE`).
 8. **Varios videos en un mismo crudo** (p. ej. 3 videos de funnel seguidos): un plan por video (`edl_plan_<video>.json`) con `out_dir: _work/vids/<video>`; proxy con `render_cut.py OUT 0 DUR _work/vids/<video>/edl.json`.
 9. Correcciones de palabras en el plan: `word_drop` (palabra sin audio), `word_insert` (palabras que el transcriptor nunca dio o timeó mal en un empalme; uno o una lista de bloques), `word_fix` (mal oída, confirmada por 2 de 3 modelos), `end_src` (final con imagen real, nunca congelado).
 
@@ -115,4 +117,6 @@ Reporte al cliente: qué se corrigió, qué se verificó, decisiones de contenid
 | Frame congelado / negro al final | `end_src`: imagen real hasta antes de que el orador se mueva |
 | Palabra que se pierde al comprimir una pausa ("Second, I want" sin "I") | `build_edl` rescata palabras timeadas dentro de una pausa comprimida (solo dentro de una toma, nunca en sus bordes) |
 | Audio desfasado de la imagen en la segunda mitad (crudo de celular, fps variable) | `render_cut` corta video por tiempo y fuerza 30 fps constantes; chequear `avg_frame_rate` del crudo con ffprobe |
+| Mucho ruido de ambiente, "se escucha mal" (normalizar a −14 LUFS sube también el ruido) | Limpieza de voz en `render_cut` antes de normalizar: pausas −39 → −54 dBFS sin apagar la voz |
+| Nombre mal escrito en un posesivo ("Bridget's") | `corrections` corrige la palabra y conserva `'s` y puntuación |
 | Duplicados del transcriptor ("an an", "Of Of") | Comparar con la transcripción de control: si ella oye una sola, `word_drop` del duplicado (sin cortar video) |

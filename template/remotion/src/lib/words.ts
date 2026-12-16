@@ -19,8 +19,10 @@ export const buildWords = (raw: RawWord[], t0: number, t1: number): Word[] => {
     }
   }
   for (const w of out) {
-    const fix = client.corrections[w.text.toLowerCase()] ?? client.corrections[w.text.toLowerCase().replace(/[.,?!]+$/, '')];
-    if (fix) w.text = fix + (/[.,?!]$/.test(w.text) && !/[.,?!]$/.test(fix) ? w.text.slice(-1) : '');
+    // correct the bare word and keep its possessive / trailing punctuation ("Bridget's," -> "Brigitte's,")
+    const m = w.text.match(/^(.*?)((?:['’]s)?[.,?!]*)$/i)!;
+    const fix = client.corrections[w.text.toLowerCase()] ?? client.corrections[m[1].toLowerCase()];
+    if (fix) w.text = client.corrections[w.text.toLowerCase()] ? fix : fix + m[2];
     w.norm = normalize(w.text);
   }
   return out;

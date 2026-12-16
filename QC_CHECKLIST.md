@@ -32,3 +32,9 @@ python _work/scripts/qc_transcript.py Final/X.mp4 _work/words_out.json          
 
 ## Reporte
 Corregido · verificado (con números) · decisiones de contenido · assets faltantes · origen de música/SFX.
+
+## Audio de voz
+- [ ] `measure_noise.py` corrido; antes/después escuchado
+- [ ] En las pausas no se oye zumbido ni sala; la voz no suena "bajo el agua" ni cortada al final de las frases
+- [ ] Sincronía imagen/audio ≤ 1 frame en todo el video (crudos de celular = fps variable)
+- [ ] Nombres propios iguales en subtítulos y gráficos (incluidos posesivos)
