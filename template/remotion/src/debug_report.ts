@@ -1,8 +1,11 @@
 // QC report: readable time per graphic + variety rule + overlaps. Run: tsc to commonjs, then node.
 import {full} from './specs_full';
+import {videos} from './videos';
 import {resolveSection} from './lib/resolve';
 import {MIN_READ} from './lib/graphics';
-const {gs, zoom, blocks, words} = resolveSection(full);
+const pick = process.env.VIDEO ? videos[process.env.VIDEO] : full;
+if (!pick) throw new Error('VIDEO must be one of: ' + Object.keys(videos).join(', '));
+const {gs, zoom, blocks, words} = resolveSection(pick);
 let prev = '';
 const warn: string[] = [];
 gs.forEach((g, i) => {

@@ -9,7 +9,9 @@ const outCubic = Easing.out(Easing.cubic);
 // small black italic line (Poppins 500 italic, ~68px) over a big white Anton title (~162px, cap 141px) with a
 // soft dark shadow, red brush underline drawn left->right. Words enter from the right blurred (8 frames).
 export const WhiteCard: React.FC<{lines: RLine[]; from: number; to: number; underline?: boolean; photo?: string}> = ({lines, from, to, underline, photo}) => {
-  const pics = photo ? (client.assets.photos as Record<string, {before: string | null; after: string | null}>)[photo] : undefined;
+  const pics = photo ? (client.assets.photos as Record<string, {before: string | null; after: string | null; measurements?: string | null}>)[photo] : undefined;
+  // a single wide image (e.g. a handwritten measurements card) when the client has no before/after photos
+  const single = pics && !pics.before && !pics.after && pics.measurements ? pics.measurements : null;
   const f = useCurrentFrame();
   if (f <= from || f >= to) return null; // card shows 1 frame after the flash peak (ref2 254.57 s)
   const zoom = interpolate(f, [from, to], [1, 1.035], C);
@@ -23,7 +25,11 @@ export const WhiteCard: React.FC<{lines: RLine[]; from: number; to: number; unde
       <AbsoluteFill style={{background: `linear-gradient(150deg, ${client.colors.cardFrom} 0%, ${client.colors.cardMid} 50%, ${client.colors.cardTo} 100%)`}} />
       <AbsoluteFill style={{background: `radial-gradient(70% 60% at 30% 25%, rgba(${LIGHT_RGB},0.55), rgba(${LIGHT_RGB},0) 70%)`}} />
       <AbsoluteFill style={{transform: `scale(${zoom})`, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', paddingBottom: photo ? 40 : 150}}>
-        {photo && (
+        {single && (
+          <Img src={staticFile(single)} style={{width: 980, height: 'auto', borderRadius: 18, marginBottom: 40, boxShadow: `0 10px 30px rgba(${INK_RGB},0.25)`,
+            opacity: interpolate(f - from, [2, 10], [0, 1], C)}} />
+        )}
+        {photo && !single && (
           // MISSING CLIENT ASSET: visible placeholder, replace with the real photo (never generated)
           <div style={{display: 'flex', gap: 40, marginBottom: 36, opacity: interpolate(f - from, [2, 10], [0, 1], C)}}>
             {[0, 1].map((k) => (

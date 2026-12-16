@@ -5,7 +5,7 @@ import {client} from './config/client';
 
 export const SAMPLE_FRAMES = partA.frames + partB.frames;
 export const Sample: React.FC = () => (
-  <AbsoluteFill style={{background: '#000'}}>
+  <AbsoluteFill style={{background: client.colors.ink}}>
     <Series>
       <Series.Sequence durationInFrames={partA.frames}><Section spec={partA} music={false} /></Series.Sequence>
       <Series.Sequence durationInFrames={partB.frames}><Section spec={partB} music={false} /></Series.Sequence>

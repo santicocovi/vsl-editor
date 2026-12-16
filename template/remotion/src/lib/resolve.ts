@@ -7,7 +7,8 @@ export type ZoomKey = [number, number, number];
 // frames = section length; videoFrames = length of the cut proxy (a tail after it is covered by a card)
 export type Punch = {anchor: string; dur?: number};
 export type SectionSpec = {src: string; t0: number; t1: number; frames: number; videoFrames?: number; zoom?: ZoomKey[];
-  cuts?: number[]; punches?: Punch[]; hookPush?: boolean; graphics: GraphicSpec[]};
+  cuts?: number[]; punches?: Punch[]; hookPush?: boolean; graphics: GraphicSpec[];
+  words?: {w: string; s: number; e: number}[]};   // per-video words (several videos in one project); default data/words_out.json
 
 // Automatic zoom plan (client rules): face recentred with a base x1.16; framing alternates 1.16 <-> 1.21 EXACTLY on
 // each EDL cut frame (hides the jump cut, never a double jump); emphasis punches +0.04 anchored to a phrase,
@@ -38,7 +39,7 @@ export const buildZoom = (spec: SectionSpec, words: Word[]): ZoomKey[] => {
 const raw = (rawWords as {w: string; s: number; e: number}[]).map((r) => ({w: r.w, s: r.s, e: r.e})) as RawWord[];
 
 export const resolveSection = (spec: SectionSpec) => {
-  const words = buildWords(raw, spec.t0, spec.t1);
+  const words = buildWords(spec.words ? (spec.words.map((r) => ({w: r.w, s: r.s, e: r.e})) as RawWord[]) : raw, spec.t0, spec.t1);
   let ptr = 0;
   const gs: Resolved[] = spec.graphics.map((g) => {const r = resolveGraphic(g, words, ptr); ptr = r.covered[0]; return r;});
   // a longer hold never overlaps the next graphic that uses the same space (same side, or any card/numbered)

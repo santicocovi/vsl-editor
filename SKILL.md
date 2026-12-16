@@ -70,7 +70,8 @@ Si el cliente trae referencias distintas: medir, no estimar (`analyze_video.py`,
 6. Números y precios: re-escuchar con 2 modelos (`check_numbers.py`). Si el orador dice algo contradictorio (p. ej. "$300" y "$299"), se muestra como lo dice y se avisa.
 7. Ruido de sala: `python _work/scripts/measure_noise.py Crudo/RAW.mp4` (escribe `_work/audio_filter.txt` solo si la sala es muy silenciosa o muy ruidosa; si no, cadena por defecto de `render_cut`). Armar un antes/después de 15 s y mandarlo con la muestra.
 7b. `python _work/scripts/build_edl.py` → `_work/edl.json` + `_work/words_out.json`. Las pausas se comprimen solo si quedan piezas ≥ 1,5 s (`MIN_PIECE`).
-8. **Varios videos en un mismo crudo** (p. ej. 3 videos de funnel seguidos): un plan por video (`edl_plan_<video>.json`) con `out_dir: _work/vids/<video>`; proxy con `render_cut.py OUT 0 DUR _work/vids/<video>/edl.json`.
+8. **Varios videos en un mismo crudo**: además, en Remotion cada spec lleva sus `words` (import de `data/<video>/words_out.json`), una `<Composition>` por video con `FullVideo` y su entrada en `videos.ts` (`VIDEO=<video>` en debug_report).
+    (p. ej. 3 videos de funnel seguidos): un plan por video (`edl_plan_<video>.json`) con `out_dir: _work/vids/<video>`; proxy con `render_cut.py OUT 0 DUR _work/vids/<video>/edl.json`.
 9. Correcciones de palabras en el plan: `word_drop` (palabra sin audio), `word_insert` (palabras que el transcriptor nunca dio o timeó mal en un empalme; uno o una lista de bloques), `word_fix` (mal oída, confirmada por 2 de 3 modelos), `end_src` (final con imagen real, nunca congelado).
 
 ### 3. Proxy y verificación del corte (antes de cualquier gráfico)
