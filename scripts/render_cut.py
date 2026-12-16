@@ -1,8 +1,8 @@
-"""render_cut.py OUT.mp4 from_s to_s  -> renders the EDL output range [from,to) as a graded H.264 proxy.
+"""render_cut.py OUT.mp4 from_s to_s [edl.json]  -> renders the EDL output range [from,to) as a graded H.264 proxy.
 Every cut gets a 4 ms audio fade-out/in so joins never click; video cuts are hard cuts like the references."""
 import json, subprocess, sys
 out, f0, f1 = sys.argv[1], float(sys.argv[2]), float(sys.argv[3])
-E = json.load(open("_work/edl.json")); FPS = E["fps"]
+E = json.load(open(sys.argv[4] if len(sys.argv) > 4 else "_work/edl.json")); FPS = E["fps"]
 grade = open("_work/grade_filter.txt").read().strip()
 parts = []
 for s in E["segments"]:

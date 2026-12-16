@@ -68,7 +68,8 @@ Si el cliente trae referencias distintas: medir, no estimar (`analyze_video.py`,
 5. Escribir `_work/edl_plan.json`: `keeps` = `[inicio_primera_palabra, fin_última_palabra, toma, motivo]` en segundos del crudo, en orden. Mejor toma por frase; sacar arranques en falso, repeticiones, notas al editor; nunca cortar palabras ni respiraciones a la mitad; elegir empalmes en límites de frase.
 6. Números y precios: re-escuchar con 2 modelos (`check_numbers.py`). Si el orador dice algo contradictorio (p. ej. "$300" y "$299"), se muestra como lo dice y se avisa.
 7. `python _work/scripts/build_edl.py` → `_work/edl.json` + `_work/words_out.json`. Las pausas se comprimen solo si quedan piezas ≥ 1,5 s (`MIN_PIECE`).
-8. Correcciones de palabras en el plan: `word_drop` (palabra sin audio), `word_insert` (palabras que el transcriptor nunca dio), `word_fix` (mal oída, confirmada por 2 de 3 modelos), `end_src` (final con imagen real, nunca congelado).
+8. **Varios videos en un mismo crudo** (p. ej. 3 videos de funnel seguidos): un plan por video (`edl_plan_<video>.json`) con `out_dir: _work/vids/<video>`; proxy con `render_cut.py OUT 0 DUR _work/vids/<video>/edl.json`.
+9. Correcciones de palabras en el plan: `word_drop` (palabra sin audio), `word_insert` (palabras que el transcriptor nunca dio o timeó mal en un empalme; uno o una lista de bloques), `word_fix` (mal oída, confirmada por 2 de 3 modelos), `end_src` (final con imagen real, nunca congelado).
 
 ### 3. Proxy y verificación del corte (antes de cualquier gráfico)
 ```bash
@@ -112,3 +113,5 @@ Reporte al cliente: qué se corrigió, qué se verificó, decisiones de contenid
 | Palabras sin subtítulo ni gráfico | Ocultar solo `shown`; control "0 palabras fuera de pantalla" |
 | Subtítulo pisando CTA / tarjeta | Subtítulo baja a y 975 (tarjeta) / 1030 (CTA) |
 | Frame congelado / negro al final | `end_src`: imagen real hasta antes de que el orador se mueva |
+| Palabra que se pierde al comprimir una pausa ("Second, I want" sin "I") | `build_edl` rescata palabras timeadas dentro de una pausa comprimida (solo dentro de una toma, nunca en sus bordes) |
+| Duplicados del transcriptor ("an an", "Of Of") | Comparar con la transcripción de control: si ella oye una sola, `word_drop` del duplicado (sin cortar video) |

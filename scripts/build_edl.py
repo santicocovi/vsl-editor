@@ -20,11 +20,12 @@ for _seg in R["segments"]:
         _new.append(w)
     _seg["words"] = _new
 W = [w for s in R["segments"] for w in s["words"]]
-_ins = PLAN.get("word_insert")
-if _ins and _ins.get("words"):
-    ra, rb = _ins["replace_range"]
-    W = [w for w in W if not (ra <= w["start"] < rb)] + [{"word": " " + t, "start": ia, "end": ib} for t, ia, ib in _ins["words"]]
-    W.sort(key=lambda w: w["start"])
+_ins = PLAN.get("word_insert") or []
+for _i in (_ins if isinstance(_ins, list) else [_ins]):   # one block or a list of blocks
+    if not _i.get("words"): continue
+    ra, rb = _i["replace_range"]
+    W = [w for w in W if not (ra <= w["start"] < rb)] + [{"word": " " + t, "start": ia, "end": ib} for t, ia, ib in _i["words"]]
+W.sort(key=lambda w: w["start"])
 for w in W:
     for fa, fb, old, new, *_ in PLAN.get("word_fix", []):
         if fa <= w["start"] < fb and w["word"].strip() == old: w["word"] = " " + new
@@ -162,7 +163,14 @@ for w in W:
     for sg in segs:
         ov = min(we, sg["src_out"]) - max(ws, sg["src_in"])
         if ov > bo: best, bo = sg, ov
-    if best is None or bo < min(0.06, 0.4 * (we - ws)): continue
+    if best is None or bo < min(0.06, 0.4 * (we - ws)):
+        # the transcriber timed this word inside a compressed pause (its audio is kept, just mistimed):
+        # snap it to the nearest kept edge instead of losing its caption. Words > 0.35 s from any kept audio stay out.
+        if not any(k[0] + 0.02 < ws and ws < k[1] - 0.02 for k in KEEPS): continue   # only inside a kept take, never its edges
+        near = min(segs, key=lambda g: min(abs(ws - g["src_out"]), abs(we - g["src_in"])))
+        if min(abs(ws - near["src_out"]), abs(we - near["src_in"])) > 0.35: continue
+        best = near
+        ws, we = (near["src_out"] - 0.10, near["src_out"]) if abs(ws - near["src_out"]) < abs(we - near["src_in"]) else (near["src_in"], near["src_in"] + 0.10)
     sg = best; st = min(max(ws, sg["src_in"]), sg["src_out"] - 0.06)
     off = sg["out_in_f"] / FPS - sg["src_in_f"] / FPS
     outw.append({"w": w["word"].strip(), "s": round(st + off, 3), "e": round(min(we, sg["src_out"]) + off, 3), "src": round(ws, 3)})
@@ -170,6 +178,8 @@ outw.sort(key=lambda x: x["s"])
 edl = {"source": SRC, "fps": FPS, "total_frames": t, "duration_s": round(t / FPS, 2),
        "params": {"HEAD_PAD": HEAD_PAD, "TAIL_PAD": TAIL_PAD, "MAX_GAP": MAX_GAP, "SPLIT_AT": SPLIT_AT},
        "segments": segs}
-json.dump(edl, open("_work/edl.json", "w"), indent=1)
-json.dump(outw, open("_work/words_out.json", "w"), indent=0)
+OUT = PLAN.get("out_dir", "_work")   # several videos from one raw: one plan + out_dir per video
+import os; os.makedirs(OUT, exist_ok=True)
+json.dump(edl, open(f"{OUT}/edl.json", "w"), indent=1)
+json.dump(outw, open(f"{OUT}/words_out.json", "w"), indent=0)
 print("segments", len(segs), "duration", round(t / FPS, 1), "s")
