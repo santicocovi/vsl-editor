@@ -45,6 +45,19 @@ Entregas
 2. Después el video completo en Final/, con el QC completo y el reporte
 ```
 
+**Más corto, desde una task de ClickUp** (necesita el conector de ClickUp en tu cuenta de Claude): Claude lee la task, encuentra el link del crudo, baja los assets, saca los colores del logo/brand board, te muestra todo en una tabla para confirmar y recién ahí edita.
+
+```
+/vsl-editor
+
+Editá el VSL de esta task de ClickUp con el estilo aprobado de Mindstrong:
+<link de la task>
+
+Proyecto: ~/VSL/NombreCliente
+Sacá de la task el link del crudo, los datos del cliente y los assets; los colores de los assets.
+Mostrame lo que encontraste antes de editar. Primero la muestra y esperá mi ok.
+```
+
 Qué hace Claude: arma el proyecto y la config del cliente → transcribe dos veces, elige las mejores tomas y saca repeticiones → entrega la muestra y **espera tu ok** → arma el video completo, lo exporta (1920x1080, −14 LUFS) y corre todo el QC → te da un reporte con lo corregido y lo que falta.
 
 Consejos para que salga igual:
@@ -61,7 +74,7 @@ Consejos para que salga igual:
 | `reference/STYLE_GUIDE.md` | Lenguaje visual medido en las referencias |
 | `reference/RECETAS.md` | Cada efecto con sus parámetros aprobados |
 | `template/remotion/` | Proyecto Remotion (componentes, captions, zoom, gráficos) |
-| `scripts/` | Instalador, scaffold, descarga de Drive, transcripción, EDL, proxy, máster y QC |
+| `scripts/` | Instalador, scaffold, descarga de Drive, paleta desde assets, transcripción, EDL, proxy, máster y QC |
 | `clients/_template/` | Config vacía para un cliente nuevo |
 | `clients/mindstrong/` | Ejemplo real aprobado (config + plan de corte) |
 
