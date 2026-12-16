@@ -1,3 +1,4 @@
+import {client} from '../config/client';
 import {AbsoluteFill, interpolate, useCurrentFrame} from 'remotion';
 const C = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
 // Light leak used to enter/leave white cards. Measured on ref2 254.43-254.6 s: a strong warm leak (orange left,
@@ -16,7 +17,7 @@ export const LightLeak: React.FC<{at: number}> = ({at}) => {
     <AbsoluteFill style={{pointerEvents: 'none'}}>
       <AbsoluteFill style={{opacity: leak, mixBlendMode: 'screen', background: bg}} />
       <AbsoluteFill style={{opacity: leak * 0.35, background: bg}} />
-      <AbsoluteFill style={{background: '#fff', opacity: white}} />
+      <AbsoluteFill style={{background: client.colors.white, opacity: white}} />
     </AbsoluteFill>
   );
 };

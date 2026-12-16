@@ -2,7 +2,7 @@ import {AbsoluteFill, Easing, Img, interpolate, staticFile, useCurrentFrame} fro
 import {ANTON, POPPINS} from '../fonts';
 import {RLine} from '../lib/graphics';
 import {fitSize} from './KineticTitle';
-import {client} from '../config/client';
+import {INK_RGB, LIGHT_RGB, client} from '../config/client';
 const C = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
 const outCubic = Easing.out(Easing.cubic);
 // Paper card measured on the base reference: gradient #ECECEC (top-left) -> #E1DFDB -> #CEC8C3 (bottom-right),
@@ -21,15 +21,15 @@ export const WhiteCard: React.FC<{lines: RLine[]; from: number; to: number; unde
   return (
     <AbsoluteFill>
       <AbsoluteFill style={{background: `linear-gradient(150deg, ${client.colors.cardFrom} 0%, ${client.colors.cardMid} 50%, ${client.colors.cardTo} 100%)`}} />
-      <AbsoluteFill style={{background: 'radial-gradient(70% 60% at 30% 25%, rgba(255,255,255,0.55), rgba(255,255,255,0) 70%)'}} />
+      <AbsoluteFill style={{background: `radial-gradient(70% 60% at 30% 25%, rgba(${LIGHT_RGB},0.55), rgba(${LIGHT_RGB},0) 70%)`}} />
       <AbsoluteFill style={{transform: `scale(${zoom})`, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', paddingBottom: photo ? 40 : 150}}>
         {photo && (
           // MISSING CLIENT ASSET: visible placeholder, replace with the real photo (never generated)
           <div style={{display: 'flex', gap: 40, marginBottom: 36, opacity: interpolate(f - from, [2, 10], [0, 1], C)}}>
             {[0, 1].map((k) => (
               (k === 0 ? pics?.before : pics?.after) ? (
-                <Img key={k} src={staticFile((k === 0 ? pics!.before : pics!.after)!)} style={{width: 470, height: 330, objectFit: 'cover', borderRadius: 18, boxShadow: '0 10px 30px rgba(0,0,0,0.25)'}} />
-              ) : <div key={k} style={{width: 470, height: 330, border: '6px dashed #E80004', borderRadius: 18, background: 'rgba(255,255,255,0.55)',
+                <Img key={k} src={staticFile((k === 0 ? pics!.before : pics!.after)!)} style={{width: 360, height: 450, objectFit: 'cover', borderRadius: 18, boxShadow: `0 10px 30px rgba(${INK_RGB},0.25)`}} />
+              ) : <div key={k} style={{width: 360, height: 450, border: '6px dashed #E80004', borderRadius: 18, background: `rgba(${LIGHT_RGB},0.55)`,
                 display: 'flex', alignItems: 'center', justifyContent: 'center', textAlign: 'center', fontFamily: POPPINS, fontWeight: 800, fontSize: 30, color: '#E80004', lineHeight: 1.2}}>
                 PHOTO PLACEHOLDER {photo.toUpperCase()}<br />{k === 0 ? '(BEFORE)' : '(AFTER)'}
               </div>
@@ -52,8 +52,8 @@ export const WhiteCard: React.FC<{lines: RLine[]; from: number; to: number; unde
                 return (
                   <span key={k} style={{display: 'inline-block', opacity: o, filter: blur > 0.05 ? `blur(${blur}px)` : undefined, transform: `translateX(${tx}px)`,
                     fontFamily: fam, fontWeight: isTitle ? 400 : 500, fontStyle: isTitle ? 'normal' : 'italic', fontSize: size, lineHeight: isTitle ? 1.0 : 1.05,
-                    letterSpacing: isTitle ? '-0.01em' : '-0.02em', color: l.color ?? (isTitle ? '#fff' : '#000'),
-                    textShadow: isTitle && !(l.color ?? '').startsWith('#1') ? '0 10px 26px rgba(0,0,0,0.42), 0 3px 6px rgba(0,0,0,0.25)' : isTitle ? '0 2px 6px rgba(0,0,0,0.12)' : 'none'}}>{w.text}</span>
+                    letterSpacing: isTitle ? '-0.01em' : '-0.02em', color: l.color ?? (isTitle ? client.colors.white : client.colors.ink),
+                    textShadow: isTitle && !(l.color ?? '').startsWith('#1') ? `0 10px 26px rgba(${INK_RGB},0.42), 0 3px 6px rgba(${INK_RGB},0.25)` : isTitle ? `0 2px 6px rgba(${INK_RGB},0.12)` : 'none'}}>{w.text}</span>
                 );
               })}
               {l.strike && (
@@ -63,7 +63,7 @@ export const WhiteCard: React.FC<{lines: RLine[]; from: number; to: number; unde
               {underline && ti === 0 && (
                 <svg width="52%" height={size * 0.22} viewBox="0 0 700 40" preserveAspectRatio="none" style={{position: 'absolute', left: '22%', top: '98%', overflow: 'visible'}}>
                   <path d="M 0 36 Q 340 14 680 6" stroke={client.colors.red} strokeWidth={9} strokeLinecap="round" fill="none"
-                    pathLength={1} strokeDasharray={1} strokeDashoffset={1 - ul} style={{filter: 'drop-shadow(0 2px 3px rgba(0,0,0,0.2))'}} />
+                    pathLength={1} strokeDasharray={1} strokeDashoffset={1 - ul} style={{filter: `drop-shadow(0 2px 3px rgba(${INK_RGB},0.2))`}} />
                   <path d="M 0 36 Q 340 14 680 6" stroke={client.colors.red} strokeWidth={3} strokeLinecap="round" fill="none" opacity={0.0} />
                 </svg>
               )}

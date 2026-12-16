@@ -2,7 +2,7 @@ import {Easing, interpolate, useCurrentFrame} from 'remotion';
 import {measureText} from '@remotion/layout-utils';
 import {ANTON, POPPINS, PLAYFAIR} from '../fonts';
 import {RLine} from '../lib/graphics';
-import {client} from '../config/client';
+import {INK_RGB, client} from '../config/client';
 
 const C = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
 const outCubic = Easing.out(Easing.cubic);
@@ -13,7 +13,7 @@ export const STYLE = {
   title: {fontFamily: ANTON, fontWeight: 400, fontSize: 84, lineHeight: 1.0},
   serif: {fontFamily: PLAYFAIR, fontWeight: 800, fontStyle: 'italic', fontSize: 70, lineHeight: 1.0},
 } as const;
-const SHADOW = '0 4px 18px rgba(0,0,0,0.55), 0 2px 4px rgba(0,0,0,0.35)';
+const SHADOW = `0 4px 18px rgba(${INK_RGB},0.55), 0 2px 4px rgba(${INK_RGB},0.35)`;
 
 // fit a line to maxWidth by shrinking its font size
 export const fitSize = (l: RLine, base: number, family: string, weight: string, maxW: number) => {
@@ -57,7 +57,7 @@ export const AnimatedWord: React.FC<{text: string; frame: number; style: RLine['
       {shown}
       {strikeAt !== undefined && (
         <span style={{position: 'absolute', left: -8, top: '52%', height: Math.max(8, size * 0.07), width: `calc(${strikeP * 100}% + ${16 * strikeP}px)`,
-          background: client.colors.red, borderRadius: 6, transform: 'rotate(-6deg)', boxShadow: '0 2px 8px rgba(0,0,0,0.4)'}} />
+          background: client.colors.red, borderRadius: 6, transform: 'rotate(-6deg)', boxShadow: `0 2px 8px rgba(${INK_RGB},0.4)`}} />
       )}
     </span>
   );
@@ -80,7 +80,7 @@ export const KineticTitle: React.FC<{lines: RLine[]; from: number; to: number; s
       {lines.map((l, i) => {
         const st = STYLE[l.style];
         const size = fitSize(l, st.fontSize, st.fontFamily, String(st.fontWeight), l.maxWidth ?? maxW);
-        const color = l.color ?? '#fff';
+        const color = l.color ?? client.colors.white;
         const mt = l.style === 'key' ? size * 0.05 : l.style === 'serif' ? -size * 0.28 : 4;
         return (
           <div key={i} style={{display: 'flex', gap: size * 0.22, marginTop: mt, whiteSpace: 'nowrap'}}>

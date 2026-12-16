@@ -35,7 +35,7 @@ export const Section: React.FC<{spec: SectionSpec; music?: boolean}> = ({spec, m
   const cards = gs.filter((g) => g.type === 'card');
   const musicVol = Math.pow(10, client.music.gainDb / 20);
   return (
-    <AbsoluteFill style={{background: '#000'}}>
+    <AbsoluteFill style={{background: client.colors.ink}}>
       <Sequence durationInFrames={spec.videoFrames ?? spec.frames} layout="none"><VideoLayer src={spec.src} keys={zoom} /></Sequence>
       {spec.videoFrames && spec.videoFrames < spec.frames && (
         // tail after the last word: hold the last frame of the cut (never black), muted

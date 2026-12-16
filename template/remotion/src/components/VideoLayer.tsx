@@ -25,7 +25,7 @@ export const VideoLayer: React.FC<{src: string; keys: ZoomKey[]; muted?: boolean
   // bring the face as close to frame centre as the zoom allows, never revealing an edge
   const x = Math.max(-(1920 - ox) * (s - 1), Math.min(ox * (s - 1), 960 - ox + tx));
   return (
-    <AbsoluteFill style={{overflow: 'hidden', background: '#000'}}>
+    <AbsoluteFill style={{overflow: 'hidden', background: client.colors.ink}}>
       <AbsoluteFill style={{transformOrigin: `${ox}px ${oy}px`, transform: `translateX(${x}px) scale(${s})`}}>
         <OffthreadVideo src={staticFile(src)} muted={muted} />
       </AbsoluteFill>

@@ -9,12 +9,15 @@ import {loadFont as inter} from '@remotion/google-fonts/Inter';
 import {loadFont as playfair} from '@remotion/google-fonts/PlayfairDisplay';
 import {loadFont as dmserif} from '@remotion/google-fonts/DMSerifDisplay';
 import {loadFont as lora} from '@remotion/google-fonts/Lora';
+import {loadFont as fraunces} from '@remotion/google-fonts/Fraunces';
+import {loadFont as karla} from '@remotion/google-fonts/Karla';
 import {client} from './config/client';
 type Loader = (style?: string, opts?: Record<string, unknown>) => {fontFamily: string};
 const L: Record<string, Loader> = {
   'Anton': anton as Loader, 'Bebas Neue': bebas as Loader, 'Oswald': oswald as Loader, 'Archivo Black': archivo as Loader,
   'Montserrat': montserrat as Loader, 'Poppins': poppins as Loader, 'Inter': inter as Loader,
   'Playfair Display': playfair as Loader, 'DM Serif Display': dmserif as Loader, 'Lora': lora as Loader,
+  'Fraunces': fraunces as Loader, 'Karla': karla as Loader,
 };
 const load = (name: string, style: string, weights: string[]) => {
   const f = L[name];

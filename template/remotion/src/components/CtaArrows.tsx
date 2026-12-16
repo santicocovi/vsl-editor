@@ -1,5 +1,5 @@
 import {interpolate, useCurrentFrame} from 'remotion';
-import {client} from '../config/client';
+import {INK_RGB, client} from '../config/client';
 const C = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
 // Yellow down chevrons under a CTA (ref2 'START TODAY' + yellow arrows): staggered entry, gentle 1 s bounce loop.
 export const CtaArrows: React.FC<{from: number; to: number; y?: number}> = ({from, to, y = 905}) => {
@@ -14,7 +14,7 @@ export const CtaArrows: React.FC<{from: number; to: number; y?: number}> = ({fro
         const bounce = Math.sin(((f - from) / 30) * Math.PI * 2 - k * 0.6) * 10;
         return (
           <svg key={k} width={90} height={70} viewBox="0 0 90 70" style={{opacity: o, transform: `translateY(${interpolate(t, [0, 8], [-30, 0], C) + bounce}px)`,
-            filter: 'drop-shadow(0 4px 8px rgba(0,0,0,0.5))'}}>
+            filter: `drop-shadow(0 4px 8px rgba(${INK_RGB},0.5))`}}>
             <path d="M8 10 L45 52 L82 10" stroke={client.colors.key} strokeWidth={16} strokeLinecap="round" strokeLinejoin="round" fill="none" />
           </svg>
         );

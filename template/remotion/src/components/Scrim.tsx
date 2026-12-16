@@ -1,3 +1,4 @@
+import {INK_RGB} from '../config/client';
 import {AbsoluteFill, interpolate, useCurrentFrame} from 'remotion';
 const C = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
 // Darkens (no blur: never touch the face) the half of the frame where a lateral graphic sits, so text reads over the mic/background.
@@ -8,7 +9,7 @@ export const Scrim: React.FC<{side: 'left' | 'right' | 'bottom'; from: number; t
   const dir = side === 'left' ? '90deg' : side === 'right' ? '270deg' : '0deg';
   return (
     <AbsoluteFill style={{opacity: o, pointerEvents: 'none'}}>
-      <AbsoluteFill style={{background: `linear-gradient(${dir}, rgba(0,0,0,0.66) 0%, rgba(0,0,0,0.5) 24%, rgba(0,0,0,0) 44%)`}} />
+      <AbsoluteFill style={{background: `linear-gradient(${dir}, rgba(${INK_RGB},0.66) 0%, rgba(${INK_RGB},0.5) 24%, rgba(${INK_RGB},0) 44%)`}} />
     </AbsoluteFill>
   );
 };

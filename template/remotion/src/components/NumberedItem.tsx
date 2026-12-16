@@ -25,7 +25,7 @@ export const NumberedItem: React.FC<{number: string; numberFrame: number; lines:
         const size = fitSize(l, STYLE.title.fontSize, ANTON, '400', 540);
         return (
           <div key={i} style={{display: 'flex', gap: size * 0.22, marginTop: i === 0 ? 55 : -4, whiteSpace: 'nowrap'}}>
-            {l.words.map((w, k) => <AnimatedWord key={k} text={w.text} frame={w.frame} style="title" color={l.color ?? '#fff'} size={size} f={f} />)}
+            {l.words.map((w, k) => <AnimatedWord key={k} text={w.text} frame={w.frame} style="title" color={l.color ?? client.colors.white} size={size} f={f} />)}
           </div>
         );
       })}

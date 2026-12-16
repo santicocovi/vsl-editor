@@ -21,6 +21,11 @@ Todo lo medido está en `reference/STYLE_GUIDE.md` (lenguaje visual) y `referenc
 - Disco: usar proxies, no guardar secuencias de frames, borrar solo los temporales propios.
 - Datos del usuario: nunca a servicios externos.
 
+## Marca del cliente = solo colores (regla del usuario, dic 2026)
+
+De cada cliente se respeta **únicamente su paleta de colores**. Tipografías, layout, animaciones, subtítulos, zoom y recetas son siempre los del skill (estilo aprobado), aunque el cliente mande otras fuentes.
+Mapeo de la paleta en `client.config.json → colors`: `key` = color de títulos/bloques principales · `red` = acento, CTA y tachados · `gold` = acento ocasional · `white` = su claro (texto sobre video, fondos de tarjeta) · `ink` = su oscuro (sombras, viñeta, pastilla de subtítulos) · `card*` = degradé de la tarjeta a partir de su fondo claro. Si el cliente pide "sin blanco ni negro puros", `white`/`ink` toman sus neutros: ningún componente usa blanco o negro fijos. Logo: solo donde su manual lo permite.
+
 ## Entorno
 
 - Instalación única por máquina: `~/.claude/skills/vsl-editor/scripts/install.sh` (ffmpeg, node, venv de Python en `~/.cache/vsl-tools/.venv`, navegador de Remotion fuera de Downloads). En todo el flujo, `python` = `~/.cache/vsl-tools/.venv/bin/python`.
@@ -46,9 +51,9 @@ Requiere el conector de ClickUp en esa cuenta de Claude (si no está, pedir que 
    - **Crudo:** link de Drive / adjunto de video. Si hay varios videos, preguntar cuál.
    - **Marca, orador, producto, CTA**: del título, descripción y campos personalizados.
    - **Assets:** logo, brand board, fotos antes/después, mockups (adjuntos o links de Drive).
-   - **Colores / tipografías** escritos en la task (hex, nombres de fuentes): tienen prioridad sobre lo medido.
+   - **Colores** escritos en la task o el brand board (hex): tienen prioridad sobre lo medido. Las tipografías del cliente no se usan (ver "Marca del cliente").
 3. Descargar (confirmando nombre y tamaño): crudo → `Crudo/`, assets → `_work/assets/` (`clickup_download_task_attachment` o `scripts/fetch_drive.py`).
-4. Colores: `python _work/scripts/brand_from_assets.py _work/assets/ --sheet _work/qc/palette.jpg` (solo con assets de marca: logo, board, web; nunca frames del crudo). Mostrar la hoja de muestras y la propuesta `key/gold/red`; si el logo es solo blanco/negro, mantener la paleta base y avisar. Tipografías: solo si la task o el brand board las nombran y están en `fonts.ts`; si no, las de base.
+4. Colores: `python _work/scripts/brand_from_assets.py _work/assets/ --sheet _work/qc/palette.jpg` (solo con assets de marca: logo, board, web; nunca frames del crudo). Mostrar la hoja de muestras y la propuesta `key/gold/red`; si el logo es solo blanco/negro, mantener la paleta base y avisar.
 5. Completar `client.config.json` (fotos en `remotion/public/assets/` y sus rutas en `assets`) y seguir con el paso 1/2. Lo que falte → placeholder + reporte.
 6. No cambiar el estado de la task ni comentar en ClickUp salvo que el usuario lo pida (al terminar se puede ofrecer dejar un comentario con el link del final).
 

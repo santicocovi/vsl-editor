@@ -1,3 +1,4 @@
+import {client, INK_RGB} from '../config/client';
 import {useCurrentFrame} from 'remotion';
 import {POPPINS} from '../fonts';
 import {Block} from '../lib/captions';
@@ -10,9 +11,9 @@ export const Captions: React.FC<{blocks: Block[]; y?: number}> = ({blocks, y = 7
   return (
     <div style={{position: 'absolute', left: 0, right: 0, top: (b.y ?? y) - 36, height: 72, display: 'flex', justifyContent: 'center', alignItems: 'center'}}>
       <div style={{
-        background: 'rgba(0,0,0,0.5)', borderRadius: 13, padding: '0 20px', height: 72, display: 'flex', alignItems: 'center',
-        fontFamily: POPPINS, fontWeight: 800, fontSize: 43, letterSpacing: '-0.01em', color: '#fff', whiteSpace: 'nowrap',
-        textShadow: '0 2px 5px rgba(0,0,0,0.55)', lineHeight: 1,
+        background: `rgba(${INK_RGB},0.5)`, borderRadius: 13, padding: '0 20px', height: 72, display: 'flex', alignItems: 'center',
+        fontFamily: POPPINS, fontWeight: 800, fontSize: 43, letterSpacing: '-0.01em', color: client.colors.white, whiteSpace: 'nowrap',
+        textShadow: `0 2px 5px rgba(${INK_RGB},0.55)`, lineHeight: 1,
       }}>{b.text}</div>
     </div>
   );
