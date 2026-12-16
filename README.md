@@ -17,15 +17,40 @@ git clone https://github.com/<usuario>/vsl-editor.git ~/.claude/skills/vsl-edito
 
 Reiniciá Claude Code: el skill aparece como `vsl-editor`.
 
-## Usar
+## Usar: prompt para un VSL nuevo
 
-En Claude Code: *"Usá el skill vsl-editor para editar este VSL: el crudo está en …, el cliente es …"*. Claude:
+Armá una carpeta fuera de Descargas (ej. `~/VSL/NombreCliente/`) con el crudo y los materiales del cliente (logo, fotos, paleta). Si el crudo está en Google Drive, pegá el link en lugar de la ruta: Claude lo descarga (te pide ok antes). En Claude Code, copiá y completá:
 
-1. arma el proyecto (`scripts/new_vsl.sh ~/VSL/<cliente> clients/_template`),
-2. completa `client.config.json` con la marca (colores, fuentes, orador, assets),
-3. transcribe, elige tomas y corta (`edl_plan.json`),
-4. entrega una muestra y espera tu ok,
-5. arma el video completo, lo masteriza en `Final/` y corre el QC.
+```
+/vsl-editor
+
+Editá un VSL nuevo con el estilo aprobado de Mindstrong, siguiendo todo el flujo del skill.
+
+Proyecto: ~/VSL/NombreCliente
+Crudo: ~/VSL/NombreCliente/crudo.mp4   (o el link de Google Drive)
+Referencias: las mismas de Mindstrong (no hace falta analizarlas de nuevo)
+
+Cliente
+- Marca: NOMBRE
+- Orador: NOMBRE (no usar IA sobre su cara, cuerpo ni voz)
+- Producto (como lo dice en el video): NOMBRE DEL PRODUCTO
+- Idioma del video: inglés
+- Colores: #XXXXXX principal, #XXXXXX acento (si no hay, usá los de Mindstrong y avisame)
+- Tipografías: (si no hay, las de Mindstrong)
+- Assets: logo en ..., fotos antes/después en ... (lo que falte, con placeholder visible)
+- Link o texto del CTA: tal como lo dice el orador
+
+Entregas
+1. Primero la muestra (primeros 45 s + 20 s de la oferta) y esperá mi ok
+2. Después el video completo en Final/, con el QC completo y el reporte
+```
+
+Qué hace Claude: arma el proyecto y la config del cliente → transcribe dos veces, elige las mejores tomas y saca repeticiones → entrega la muestra y **espera tu ok** → arma el video completo, lo exporta (1920x1080, −14 LUFS) y corre todo el QC → te da un reporte con lo corregido y lo que falta.
+
+Consejos para que salga igual:
+- Corregí en la muestra, no en el video completo: es mucho más rápido.
+- Sin colores/tipografías del cliente, usa los de Mindstrong (ya aprobados).
+- Si cambiás algo del estilo y te gusta, pedile *"guardá esto en el skill y subilo a GitHub"*: el próximo VSL ya sale con eso.
 
 ## Contenido
 
@@ -36,7 +61,7 @@ En Claude Code: *"Usá el skill vsl-editor para editar este VSL: el crudo está 
 | `reference/STYLE_GUIDE.md` | Lenguaje visual medido en las referencias |
 | `reference/RECETAS.md` | Cada efecto con sus parámetros aprobados |
 | `template/remotion/` | Proyecto Remotion (componentes, captions, zoom, gráficos) |
-| `scripts/` | Instalador, scaffold, transcripción, EDL, proxy, máster y QC |
+| `scripts/` | Instalador, scaffold, descarga de Drive, transcripción, EDL, proxy, máster y QC |
 | `clients/_template/` | Config vacía para un cliente nuevo |
 | `clients/mindstrong/` | Ejemplo real aprobado (config + plan de corte) |
 

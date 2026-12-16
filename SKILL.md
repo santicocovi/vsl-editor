@@ -35,7 +35,8 @@ Todo lo medido está en `reference/STYLE_GUIDE.md` (lenguaje visual) y `referenc
 ```bash
 ~/.claude/skills/vsl-editor/scripts/new_vsl.sh ~/ruta/PROYECTO ~/.claude/skills/vsl-editor/clients/_template
 ```
-Copiar el crudo a `Crudo/`, las referencias a `Referencias/`. Completar `_work/remotion/src/config/client.config.json` (marca, colores, fuentes, orador, producto, assets; ver `clients/mindstrong/` como ejemplo). Lo que el cliente no mandó queda `null` → se lista en el reporte final.
+Copiar el crudo a `Crudo/`, las referencias a `Referencias/`.
+**Crudo en Google Drive:** antes de descargar, confirmar con el usuario nombre y tamaño del archivo. Si hay conector de Google Drive, usarlo; si no, con el link compartido ("cualquiera con el link"): `python _work/scripts/fetch_drive.py "<link>" Crudo/` (archivo o carpeta, maneja archivos grandes). Si el link es privado, pedir que lo compartan o que lo bajen ellos. Lo descargado es de solo lectura como todo `Crudo/`. Completar `_work/remotion/src/config/client.config.json` (marca, colores, fuentes, orador, producto, assets; ver `clients/mindstrong/` como ejemplo). Lo que el cliente no mandó queda `null` → se lista en el reporte final.
 Música y SFX propios: `python _work/scripts/gen_audio.py` (escribe en `_work/remotion/public/audio/`).
 
 ### 1. Referencias (solo si son nuevas)

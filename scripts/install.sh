@@ -9,9 +9,11 @@ command -v node >/dev/null || brew install node
 command -v python3 >/dev/null || brew install python
 mkdir -p $V
 [[ -x $V/.venv/bin/python ]] || python3 -m venv $V/.venv
-$V/.venv/bin/pip install -q --upgrade pip
-$V/.venv/bin/pip install -q numpy scipy soundfile opencv-python-headless faster-whisper
-[[ "$(uname -m)" == "arm64" ]] && $V/.venv/bin/pip install -q mlx-whisper
+P=$V/.venv/bin/python
+$P -m pip --version >/dev/null 2>&1 || $P -m ensurepip -q
+$P -m pip install -q --upgrade pip
+$P -m pip install -q numpy scipy soundfile opencv-python-headless faster-whisper gdown
+[[ "$(uname -m)" == "arm64" ]] && $P -m pip install -q mlx-whisper
 # Remotion's headless browser, kept outside ~/Downloads (it fails to launch from there)
 if [[ ! -x $V/browser/chrome-headless-shell ]]; then
   T=$(mktemp -d); rsync -a --exclude node_modules "$K/template/remotion/" "$T/"; (cd "$T" && npm install --silent && npx remotion browser ensure >/dev/null)
