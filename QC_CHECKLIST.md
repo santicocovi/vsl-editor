@@ -33,6 +33,11 @@ python _work/scripts/qc_transcript.py Final/X.mp4 _work/words_out.json          
 ## Reporte
 Corregido · verificado (con números) · decisiones de contenido · assets faltantes · origen de música/SFX.
 
+## Corte
+- [ ] `qc_boundaries.py` limpio en cada video (ningún borde dentro de una frase, ningún STUMBLE fuera del guion)
+- [ ] `qc_joints` y `qc_restarts` sobre el proxy: 0 repeticiones fuera del guion
+- [ ] Escuchar cada corte marcado como intencional
+
 ## Audio de voz
 - [ ] `measure_noise.py` corrido; antes/después escuchado
 - [ ] En las pausas no se oye zumbido ni sala; la voz no suena "bajo el agua" ni cortada al final de las frases

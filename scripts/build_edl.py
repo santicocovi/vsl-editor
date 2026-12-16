@@ -40,6 +40,8 @@ TAIL_PAD = 0.10   # tail kept after last word (decay / breath end)
 MAX_GAP = 0.30    # internal silences longer than this are compressed to this
 SPLIT_AT = 0.42   # only compress silences longer than this
 MIN_PIECE = 1.5   # never leave a piece shorter than this
+PIECE_PRE = 0.20  # lead-in before a compressed pause's next word: soft onsets ('Th', 'f', 's') sit below the voice
+                  # threshold; 0.10 chopped 'Then' (Jacqueline call). Verify with qc_boundaries.py
 
 def quiet_point(t0, t1):
     i0, i1 = int(t0 / 0.01), max(int(t0 / 0.01) + 1, int(t1 / 0.01))
@@ -112,8 +114,8 @@ for (s, e, take, reason) in mk:
     # (0.2-0.4 s) makes two image jumps in a fraction of a second.
     pieces, cur = [], cin
     for (x, y) in silent_runs(on + 0.05, off - 0.05, SPLIT_AT):
-        if (x + 0.12) - cur < MIN_PIECE or cout - (y - 0.10) < MIN_PIECE: continue
-        pieces.append((cur, round(x + 0.12, 3))); cur = round(y - 0.10, 3)
+        if (x + 0.12) - cur < MIN_PIECE or cout - (y - PIECE_PRE) < MIN_PIECE: continue
+        pieces.append((cur, round(x + 0.12, 3))); cur = round(y - PIECE_PRE, 3)
     pieces.append((cur, cout))
     for n, (x, y) in enumerate(pieces):
         segs.append({"src_in": x, "src_out": y, "take": take,

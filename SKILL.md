@@ -75,6 +75,14 @@ Si el cliente trae referencias distintas: medir, no estimar (`analyze_video.py`,
 9. Correcciones de palabras en el plan: `word_drop` (palabra sin audio), `word_insert` (palabras que el transcriptor nunca dio o timeó mal en un empalme; uno o una lista de bloques), `word_fix` (mal oída, confirmada por 2 de 3 modelos), `end_src` (final con imagen real, nunca congelado).
 
 ### 3. Proxy y verificación del corte (antes de cualquier gráfico)
+**Primero, sin renderizar** (obligatorio, debe dar limpio):
+```bash
+python _work/scripts/qc_boundaries.py _work/edl.json _work/qc/raw_phrases.txt _work/edl_plan.json
+```
+- `CUT-IN-PHRASE`: un borde cae dentro de una frase del escaneo → palabra cortada ("overnight oa-"). Corregir el keep (los tiempos de whisper terminan unas décimas antes) o `out_caps` si `voice_end` se pasa a la toma siguiente.
+- `STUMBLE`: dos frases seguidas comparten palabras ("work out or your" / "and work out your") → toma trabada adentro de un keep: escuchar; si no es el guion, partir el keep y anotar el corte en `intentional_cuts`.
+- Al extender un keep, revisar que no entren palabras de la toma abandonada (`word_drop`).
+
 ```bash
 python _work/scripts/render_cut.py _work/remotion/public/cut/full.mp4 0 <duración>
 python _work/scripts/qc_joints.py  _work/remotion/public/cut/full.mp4 _work/edl.json _work/words_out.json
@@ -120,4 +128,5 @@ Reporte al cliente: qué se corrigió, qué se verificó, decisiones de contenid
 | Audio desfasado de la imagen en la segunda mitad (crudo de celular, fps variable) | `render_cut` corta video por tiempo y fuerza 30 fps constantes; chequear `avg_frame_rate` del crudo con ffprobe |
 | Mucho ruido de ambiente, "se escucha mal" (normalizar a −14 LUFS sube también el ruido) | Limpieza de voz en `render_cut` antes de normalizar: pausas −39 → −54 dBFS sin apagar la voz |
 | Nombre mal escrito en un posesivo ("Bridget's") | `corrections` corrige la palabra y conserva `'s` y puntuación |
+| Palabra cortada en un empalme y toma trabada que se repite (Jacqueline VIP 2:34 / 4:09 / 6:10): `qc_joints` no las vio | `qc_boundaries.py` obligatorio tras cada `build_edl`; bordes contra el escaneo por frase, no contra whisper; `PIECE_PRE` 0,20 s |
 | Duplicados del transcriptor ("an an", "Of Of") | Comparar con la transcripción de control: si ella oye una sola, `word_drop` del duplicado (sin cortar video) |
