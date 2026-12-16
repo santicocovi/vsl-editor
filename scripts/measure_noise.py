@@ -9,9 +9,9 @@ fr = x[: len(x) // 2400 * 2400].reshape(-1, 2400); db = 20 * np.log10(np.sqrt((f
 noise, speech = np.percentile(db, 5), np.percentile(db, 90)
 print(f"room noise {noise:.1f} dBFS   speech {speech:.1f} dBFS   SNR {speech - noise:.1f} dB")
 if noise < -55:
-    chain = "highpass=f=80:poles=2,afftdn=nr=10:nf=-60:tn=1,equalizer=f=4000:t=q:w=1.2:g=1.5"; why = "quiet room: light cleanup"
+    chain = "highpass=f=80:poles=2,afftdn=nr=10:nf=-60,equalizer=f=4000:t=q:w=1.2:g=1.5"; why = "quiet room: light cleanup"
 elif noise > -36:
-    chain = ("highpass=f=100:poles=2,afftdn=nr=36:nf=-34:tn=1,agate=threshold=0.025:ratio=4:range=0.1:attack=4:release=220:knee=4,"
+    chain = ("highpass=f=100:poles=2,afftdn=nr=36:nf=-34,agate=threshold=0.025:ratio=4:range=0.1:attack=4:release=220:knee=4,"
              "equalizer=f=250:t=q:w=1:g=-3,equalizer=f=4000:t=q:w=1.2:g=2"); why = "very noisy room: strong cleanup, check by ear"
 else:
     chain = None; why = "normal room noise: render_cut default chain"
