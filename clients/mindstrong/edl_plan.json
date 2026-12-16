@@ -1,0 +1,252 @@
+{
+ "_doc": "Per-project edit plan for build_edl.py. Times are SOURCE seconds. keeps: [first_word_start, last_word_end, take, reason]. word_drop: transcript words with no audio. word_insert: words the transcriber never produced (replace range first). word_fix: misheard words. end_src: keep real footage to here after the last word (no freeze frame).",
+ "source": "Crudo/7 Days Visceral VSL RAW.mp4",
+ "transcript": "_work/transcripts/raw.json",
+ "transcript_check": "_work/transcripts/raw_fw_medium.json",
+ "audio16k": "_work/audio/raw16k.wav",
+ "keeps": [
+  [
+   7.64,
+   15.96,
+   "T2",
+   "Hook. Take 1 (2.06-5.90) is a false start that stops at 'your belly...'; take 2 is complete."
+  ],
+  [
+   16.06,
+   22.9,
+   "T1",
+   "Only take."
+  ],
+  [
+   26.2,
+   38.68,
+   "T1",
+   "Only take. Numbers verified by ear-check with 2 models: 'almost a decade', 'over 7,000'."
+  ],
+  [
+   43.0,
+   51.28,
+   "T1",
+   "Only take. Dropped the stray repeated word 'lost.' at 53.78."
+  ],
+  [
+   61.62,
+   86.56,
+   "T2",
+   "Take 1 (55.34-58.86) trails off into 'I like to call it a...'; take 2 is clean and flows into the fat explanation."
+  ],
+  [
+   94.76,
+   105.2,
+   "T1",
+   "Only take; internal pauses compressed."
+  ],
+  [
+   110.9,
+   116.94,
+   "T1",
+   "Repeat of 'Why is everything that I'm doing...': the first attempt (105.42-110.28) stops at 'in the...'; this complete second attempt is kept."
+  ],
+  [
+   121.42,
+   125.16,
+   "T1",
+   "Question kept from the first pass; the later restart (156.86) is Rachel's spoken note to the editor, not script."
+  ],
+  [
+   169.5,
+   180.32,
+   "T3",
+   "Answer re-recorded after Rachel says 'I'm going to start from...'. 163.56 take is abandoned mid-sentence; first pass (125.36-145.66) is superseded by this take, which leads into the cortisol section."
+  ],
+  [
+   185.08,
+   197.46,
+   "T1",
+   "Only take; continues into take 1 of 'It stores more fat, especially around the middle'."
+  ],
+  [
+   202.8,
+   203.78,
+   "T2",
+   "'and hello menobelly' from take 2. Take 2 starts 'it [1.6 s pause] stores...' (the pause made a lone 'it'); take 1 is fluent up to 'middle', so the splice is at the sentence boundary."
+  ],
+  [
+   206.2,
+   214.8,
+   "T1",
+   "'So what do we-' (205.04-205.75) is cut off and restarted; keeps the complete 'So what do we do?' (206.18)."
+  ],
+  [
+   221.74,
+   227.64,
+   "T1",
+   "Continuation 'meaning the harder we try...' (only take)."
+  ],
+  [
+   227.8,
+   232.56,
+   "T1",
+   "Only take."
+  ],
+  [
+   237.14,
+   245.96,
+   "T1",
+   "Only take."
+  ],
+  [
+   249.34,
+   256.7,
+   "T1",
+   "Only take."
+  ],
+  [
+   260.54,
+   276.94,
+   "T1",
+   "Only take."
+  ],
+  [
+   283.24,
+   295.88,
+   "T1",
+   "Only take."
+  ],
+  [
+   303.38,
+   332.96,
+   "T1",
+   "Only take (days 1-5)."
+  ],
+  [
+   347.88,
+   359.16,
+   "T3",
+   "Day six: takes at 337.20 and 341.00 trail off; third take complete."
+  ],
+  [
+   389.82,
+   405.54,
+   "T2",
+   "Bonuses: take 1 (374.16-385.80) lists only 2 of 3 guides; take 2 complete."
+  ],
+  [
+   422.3,
+   429.16,
+   "T2",
+   "'best of all...' first attempt (417.92-421.64) ends '...they are yours.'; second is complete (starts 422.38, after that stray 'yours.')."
+  ],
+  [
+   432.48,
+   436.38,
+   "T1",
+   "Ends on first 'Dory'; the repeated 'Dory.' is cut."
+  ],
+  [
+   443.2,
+   452.4,
+   "T2",
+   "'Because Dory is so typical of the...' (439.4-442.3) abandoned; uses 'because Dory is such a shining example...' (onset 443.22)."
+  ],
+  [
+   452.4,
+   458.28,
+   "T1",
+   "Hysterectomy / 900 calories (number verified)."
+  ],
+  [
+   474.62,
+   484.56,
+   "T2",
+   "Take 2 is the complete version ('there's nowhere else to go... Rachel, this must be...'); take 1 (463.22-470.54) superseded."
+  ],
+  [
+   484.56,
+   501.98,
+   "T1",
+   "After picture / 35 pounds / six years (numbers verified). Needs Dory before/after image (placeholder)."
+  ],
+  [
+   508.24,
+   522.22,
+   "T1",
+   "Only take."
+  ],
+  [
+   528.22,
+   550.68,
+   "T2",
+   "Price. Take 1 'Now, I'll be completely transparent.' (525.78) restarted. Says $300 then 'two ninety-nine' ($299) - kept as spoken, flagged."
+  ],
+  [
+   564.66,
+   579.02,
+   "T1",
+   "Guarantee: 30 days, 19 bucks (verified)."
+  ],
+  [
+   585.78,
+   610.74,
+   "T1",
+   "Close + CTA."
+  ]
+ ],
+ "word_drop": [
+  [
+   104.84,
+   "Why",
+   "take A's 'Why' was timed into the tail of 'worse?'; take A is not in the cut"
+  ],
+  [
+   197.32,
+   "and",
+   "take 1's 'and' (audio at 197.84, after the cut at 'middle')"
+  ]
+ ],
+ "word_insert": {
+  "replace_range": [
+   204.5,
+   206.85
+  ],
+  "why": "'So what do we do?' (take B) merged into the abandoned take by large-v3",
+  "words": [
+   [
+    "So",
+    206.18,
+    206.34
+   ],
+   [
+    "what",
+    206.34,
+    206.5
+   ],
+   [
+    "do",
+    206.5,
+    206.62
+   ],
+   [
+    "we",
+    206.62,
+    206.76
+   ],
+   [
+    "do?",
+    206.76,
+    206.98
+   ]
+  ]
+ },
+ "word_fix": [
+  [
+   353.6,
+   354.4,
+   "are",
+   "our",
+   "'and day seven, OUR next steps' (confirmed by 2 of 3 models)"
+  ]
+ ],
+ "out_caps": {},
+ "end_src": 611.98
+}

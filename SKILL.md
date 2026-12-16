@@ -1,0 +1,95 @@
+---
+name: vsl-editor
+description: Edit a talking-head VSL (video sales letter) from a raw recording to a finished 1920x1080 video in the approved "ref2" style - best-take cut, phrase-anchored motion graphics (kinetic titles, white cards, numbered items, CTA), captions, zoom, music, -14 LUFS master and a full QC. Use when the user gives a raw VSL / talking-head recording to cut and edit, asks to "editar un VSL", "armar el VSL", or names this skill. Per client = new raw + one client.config.json.
+---
+
+# vsl-editor
+
+Sistema para editar un VSL "talking head" con el estilo aprobado (Mindstrong, dic 2026). **Próximo VSL = crudo nuevo + `client.config.json`.**
+Todo lo medido está en `reference/STYLE_GUIDE.md` (lenguaje visual) y `reference/RECETAS.md` (cada efecto con sus números). Leelos antes de la FASE 4.
+
+## Reglas del cliente (no negociables)
+
+- `Crudo/` y `Referencias/` son de **solo lectura**. Se trabaja en `_work/` y se exporta en `Final/`.
+- Replicar el **lenguaje visual** de las referencias, nunca su contenido (logos, imágenes, música, textos).
+- Todo texto en pantalla sale de lo que **dice** el orador, en su idioma. Nada de números, resultados, testimonios ni claims inventados.
+- Falta una imagen real (antes/después, logo, producto): **placeholder visible** y avisar. Nunca generarla.
+- Nada de IA sobre la cara, el cuerpo o la voz del orador.
+- Subtítulos: máx. 2 líneas, mín. 0,5 s, nunca sobre la cara, sin punto final, sin "!" ni guiones. Se ocultan **solo las palabras** que un gráfico muestra.
+- Música/SFX: solo con licencia comercial o generados (`scripts/gen_audio.py`). Anotar el origen en `client.config.json`.
+- Export: 1920x1080, 30 fps, H.264, AAC 48 kHz, ≈ −14 LUFS.
+- Disco: usar proxies, no guardar secuencias de frames, borrar solo los temporales propios.
+- Datos del usuario: nunca a servicios externos.
+
+## Entorno
+
+- Instalación única por máquina: `~/.claude/skills/vsl-editor/scripts/install.sh` (ffmpeg, node, venv de Python en `~/.cache/vsl-tools/.venv`, navegador de Remotion fuera de Downloads). En todo el flujo, `python` = `~/.cache/vsl-tools/.venv/bin/python`.
+- Transcripción: mlx-whisper large-v3 en Apple Silicon; si no está, faster-whisper large-v3 (mismo formato). faster-whisper recibe **arrays numpy**, no rutas.
+- Remotion 4.0.550. El navegador de render puede fallar dentro de `~/Downloads`: `remotion.config.ts` usa `~/.cache/vsl-tools/browser` si existe (o `VSL_BROWSER`). Mejor crear los proyectos fuera de Downloads (p. ej. `~/VSL/<cliente>`).
+- zsh: usar `${var}`, arrays `L=(...)`; no hay `timeout`.
+- Scripts se corren **desde la raíz del proyecto** (rutas `_work/...`, `Crudo/...`).
+
+## Flujo
+
+### 0. Proyecto
+```bash
+~/.claude/skills/vsl-editor/scripts/new_vsl.sh ~/ruta/PROYECTO ~/.claude/skills/vsl-editor/clients/_template
+```
+Copiar el crudo a `Crudo/`, las referencias a `Referencias/`. Completar `_work/remotion/src/config/client.config.json` (marca, colores, fuentes, orador, producto, assets; ver `clients/mindstrong/` como ejemplo). Lo que el cliente no mandó queda `null` → se lista en el reporte final.
+Música y SFX propios: `python _work/scripts/gen_audio.py` (escribe en `_work/remotion/public/audio/`).
+
+### 1. Referencias (solo si son nuevas)
+Si el cliente trae referencias distintas: medir, no estimar (`analyze_video.py`, `summarize.py`, `track_elem.py`, `strip.sh`), actualizar STYLE_GUIDE/RECETAS y reconstruir en Remotion los efectos nuevos comparando cuadro a cuadro (`RecipeTests.tsx`). Si son las mismas, saltear.
+
+### 2. Transcripción y corte
+1. `ffmpeg -i Crudo/RAW.mp4 -ac 1 -ar 16000 _work/audio/raw16k.wav`
+2. Principal: `python _work/scripts/transcribe.py _work/audio/raw16k.wav _work/transcripts/raw.json` (large-v3, palabras).
+3. **Control independiente** (obligatorio): `python _work/scripts/transcribe_check.py Crudo/RAW.mp4 _work/transcripts/raw_fw_medium.json`.
+4. **Escaneo por frase del crudo**: `python _work/scripts/qc_restarts.py Crudo/RAW.mp4 > _work/qc/raw_phrases.txt`. Cada frase se transcribe sola: así aparecen las tomas repetidas que whisper con contexto esconde. Es el "guion" para elegir tomas.
+5. Escribir `_work/edl_plan.json`: `keeps` = `[inicio_primera_palabra, fin_última_palabra, toma, motivo]` en segundos del crudo, en orden. Mejor toma por frase; sacar arranques en falso, repeticiones, notas al editor; nunca cortar palabras ni respiraciones a la mitad; elegir empalmes en límites de frase.
+6. Números y precios: re-escuchar con 2 modelos (`check_numbers.py`). Si el orador dice algo contradictorio (p. ej. "$300" y "$299"), se muestra como lo dice y se avisa.
+7. `python _work/scripts/build_edl.py` → `_work/edl.json` + `_work/words_out.json`. Las pausas se comprimen solo si quedan piezas ≥ 1,5 s (`MIN_PIECE`).
+8. Correcciones de palabras en el plan: `word_drop` (palabra sin audio), `word_insert` (palabras que el transcriptor nunca dio), `word_fix` (mal oída, confirmada por 2 de 3 modelos), `end_src` (final con imagen real, nunca congelado).
+
+### 3. Proxy y verificación del corte (antes de cualquier gráfico)
+```bash
+python _work/scripts/render_cut.py _work/remotion/public/cut/full.mp4 0 <duración>
+python _work/scripts/qc_joints.py  _work/remotion/public/cut/full.mp4 _work/edl.json _work/words_out.json
+python _work/scripts/qc_restarts.py _work/remotion/public/cut/full.mp4 > _work/qc/cut_phrases.txt
+```
+- `qc_joints`: escucha ±2,5 s de cada unión. Solo son aceptables las diferencias de borde de ventana (primera/última palabra) y repeticiones del guion.
+- `qc_restarts` sobre el corte: **0 repeticiones** que no sean del guion.
+- Diff global subtítulos vs audio del corte (`qc_transcript.py` o el diff por frases): toda palabra que falte o sobre se resuelve en el plan.
+
+### 4. Muestra (primeros 45 s + 20 s de oferta)
+`specs.ts` (`partA`/`partB`) → `Sample`. Comparar con la referencia base, corregir las 5 diferencias más visibles. **Parar y esperar el ok del cliente.**
+
+### 5. Video completo
+1. `cp _work/words_out.json _work/edl.json _work/remotion/src/data/`
+2. Escribir `src/specs_full.ts` (ver el de Mindstrong como ejemplo): cada gráfico **anclado a la frase** (`anchor` / `until`), nunca a un segundo fijo. Variedad: nunca la misma receta dos veces seguidas. Textos en zonas seguras (RECETAS → reglas). Zoom automático desde los cortes del EDL (`cuts`, `hookPush`, `punches` anclados).
+3. `debug_report` (debe dar todo en verde):
+   ```bash
+   cd _work/remotion && D=$TMPDIR/dbg && rm -rf $D && npx tsc --ignoreConfig --outDir $D --rootDir src --module commonjs --target ES2020 --resolveJsonModule --esModuleInterop --skipLibCheck --types node src/debug_report.ts && node $D/debug_report.js
+   ```
+   `NO WARNINGS` · `caption rule violations: none` · `spoken words not on screen: 0` · sin `UNMATCHED` salvo compuestos con guion.
+4. Stills de cada gráfico nuevo (`npx remotion still src/index.ts Full x.jpg --frame=N`): nada toca la cara, nada se pisa.
+5. Render en segundo plano: `npx remotion render src/index.ts Full ../renders/full_raw.mp4 --codec=h264 --crf=16 --audio-codec=aac --audio-bitrate=320k --log=error`
+6. Master: `_work/scripts/master.sh _work/renders/full_raw.mp4 Final/<Marca>_VSL_vN.mp4` y borrar el raw.
+
+### 6. QC (ver `QC_CHECKLIST.md`) → iterar → reporte
+Reporte al cliente: qué se corrigió, qué se verificó, decisiones de contenido (tomas, números), assets faltantes, origen de música/SFX.
+
+## Lecciones del primer cliente (convertidas en reglas del sistema)
+
+| Lo que pasó | Regla |
+|---|---|
+| Demasiados zooms / movimiento | Encuadre fijo centrado (base 1,16); cambio 1,16↔1,21 solo en cortes; pocos punches |
+| Orador encuadrado a un lado | Origen del zoom = `framing.faceCenter` medido en el crudo |
+| Texto ilegible sobre el micrófono | Viñeta lateral (Scrim) sin blur |
+| Gráficos que se van rápido | ≥ 1,5 s de lectura tras la última palabra |
+| "Corte doble" del zoom | El cambio de encuadre cae en el frame exacto del corte (`out_in_f`) |
+| Tomas repetidas escondidas por whisper | Doble transcripción + `qc_restarts` por frase + `qc_joints` |
+| Palabras sueltas de 0,2 s = dos saltos de imagen | `MIN_PIECE = 1.5` al comprimir pausas |
+| Palabras sin subtítulo ni gráfico | Ocultar solo `shown`; control "0 palabras fuera de pantalla" |
+| Subtítulo pisando CTA / tarjeta | Subtítulo baja a y 975 (tarjeta) / 1030 (CTA) |
+| Frame congelado / negro al final | `end_src`: imagen real hasta antes de que el orador se mueva |

@@ -1,0 +1,13 @@
+{
+ "_doc": "Per-project edit plan for build_edl.py. Times are SOURCE seconds. keeps: [first_word_start, last_word_end, take, reason]. word_drop: transcript words with no audio. word_insert: words the transcriber never produced (replace range first). word_fix: misheard words. end_src: keep real footage to here after the last word (no freeze frame).",
+ "source": "Crudo/RAW.mp4",
+ "transcript": "_work/transcripts/raw.json",
+ "transcript_check": "_work/transcripts/raw_fw_medium.json",
+ "audio16k": "_work/audio/raw16k.wav",
+ "keeps": [],
+ "word_drop": [],
+ "word_insert": {},
+ "word_fix": [],
+ "out_caps": {},
+ "end_src": 0
+}
