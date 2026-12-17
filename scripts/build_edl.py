@@ -121,6 +121,48 @@ for (s, e, take, reason) in mk:
         segs.append({"src_in": x, "src_out": y, "take": take,
                      "reason": reason if n == 0 else "Same take; internal silence compressed.",
                      "text": " ".join(w["word"].strip() for w in W if w["start"] >= x - 0.2 and w["start"] < y - 0.1)})
+# --- TIGHTEN (client feedback, Jacqueline Call 1:03: "un segundo callada antes de hablar"): the gap pass above judges
+# voice on the RAW audio, where room noise looks like voice, and skips pauses whose pieces would be < MIN_PIECE.
+# Here every edge and pause is re-measured on the CLEANED voice track that is actually heard (render_cut's cache):
+# head silence <= HEAD_MAX, tail silence <= TAIL_MAX (a join = tail + head ~0.3 s), internal pauses > SPLIT_AT are
+# cut to ~0.3 s when both pieces last >= TIGHT_PIECE. Silence = 10 ms RMS below SIL_DB on the clean track.
+import glob, os
+HEAD_MAX, TAIL_MAX, TIGHT_PIECE, SIL_DB = 0.12, 0.18, 0.6, -38.0
+_cf = PLAN.get("voice_clean") or (sorted(glob.glob("_work/audio/voice_clean_*.wav"), key=lambda f: -os.path.getmtime(f)) or [None])[0]   # needs render_cut run once (it caches the clean track)
+if _cf:
+    _ci = sf.info(_cf); _csr = _ci.samplerate
+    def _cdb(t0, t1):
+        x, _ = sf.read(_cf, start=max(0, int(t0 * _csr)), stop=int(t1 * _csr), dtype="float32", always_2d=True)
+        x = x.mean(axis=1); h = int(0.01 * _csr); n = len(x) // h
+        return 20 * np.log10(np.sqrt((x[:n * h].reshape(n, h) ** 2).mean(axis=1)) + 1e-9)
+    tight = []
+    for n, sg in enumerate(segs):
+        a0, b0 = sg["src_in"], sg["src_out"]
+        d = _cdb(a0, b0); v = d > SIL_DB
+        if not v.any(): tight.append(sg); continue
+        first, last = int(np.argmax(v)), len(v) - 1 - int(np.argmax(v[::-1]))
+        if first * 0.01 > HEAD_MAX: a0 = round(a0 + first * 0.01 - HEAD_MAX, 3)
+        if n < len(segs) - 1 and (len(v) - 1 - last) * 0.01 > TAIL_MAX: b0 = round(sg["src_in"] + (last + 1) * 0.01 + TAIL_MAX, 3)
+        # internal pauses on the clean track
+        cur = a0; i = int(round((a0 - sg["src_in"]) * 100)); end_i = min(len(v), int(round((b0 - sg["src_in"]) * 100)))
+        pieces = []
+        while i < end_i:
+            if not v[i]:
+                j = i
+                while j < end_i and not v[j]: j += 1
+                if (j - i) * 0.01 > SPLIT_AT and j < end_i:
+                    x = round(sg["src_in"] + i * 0.01 + TAIL_MAX, 3); y = round(sg["src_in"] + j * 0.01 - HEAD_MAX, 3)
+                    if x - cur >= TIGHT_PIECE and b0 - y >= TIGHT_PIECE:
+                        pieces.append((cur, x)); cur = y
+                i = j
+            else: i += 1
+        pieces.append((cur, b0))
+        for m, (x, y) in enumerate(pieces):
+            g = dict(sg); g["src_in"], g["src_out"] = x, y
+            if m: g["reason"] = "Same take; pause tightened on the clean voice track."
+            tight.append(g)
+    print("tighten:", len(segs), "->", len(tight), "segments")
+    segs = tight
 # ending: keep Rachel's real smile after the last line instead of freezing a frame (client feedback v2);
 # at 612.1 she looks down and reaches for the mic, so the ending stops just before that
 END_SRC = PLAN.get("end_src", 0)
