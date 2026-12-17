@@ -83,6 +83,8 @@ python _work/scripts/qc_boundaries.py _work/edl.json _work/qc/raw_phrases.txt _w
 - `STUMBLE`: dos frases seguidas comparten palabras ("work out or your" / "and work out your") → toma trabada adentro de un keep: escuchar; si no es el guion, partir el keep y anotar el corte en `intentional_cuts`.
 - Al extender un keep, revisar que no entren palabras de la toma abandonada (`word_drop`).
 
+**Movimiento en los bordes** (obligatorio): `python _work/scripts/qc_motion_edges.py Crudo/RAW.mp4 _work/edl.json` marca tomas que arrancan mientras el orador vuelve de tocar la cámara o el control, o que terminan cuando se estira para cortar. Mirar cada marca con una hoja de cuadros; los gestos normales al hablar se dejan. El "click" de la cámara engaña a whisper (lo lee como la primera palabra): el arranque real es el inicio de voz por energía, y las palabras de esa toma se re-transcriben (`word_insert`).
+
 ```bash
 python _work/scripts/render_cut.py _work/remotion/public/cut/full.mp4 0 <duración>
 python _work/scripts/qc_joints.py  _work/remotion/public/cut/full.mp4 _work/edl.json _work/words_out.json
@@ -129,4 +131,5 @@ Reporte al cliente: qué se corrigió, qué se verificó, decisiones de contenid
 | Mucho ruido de ambiente, "se escucha mal" (normalizar a −14 LUFS sube también el ruido) | Limpieza de voz en `render_cut` antes de normalizar: pausas −39 → −54 dBFS sin apagar la voz |
 | Nombre mal escrito en un posesivo ("Bridget's") | `corrections` corrige la palabra y conserva `'s` y puntuación |
 | Palabra cortada en un empalme y toma trabada que se repite (Jacqueline VIP 2:34 / 4:09 / 6:10): `qc_joints` no las vio | `qc_boundaries.py` obligatorio tras cada `build_edl`; bordes contra el escaneo por frase, no contra whisper; `PIECE_PRE` 0,20 s |
+| Toma que arranca con la oradora volviendo de tocar la cámara (Jacqueline VIP 2:34): whisper leyó el click como "Every" 0,9 s antes | `qc_motion_edges.py` obligatorio; arranque = inicio de voz por energía |
 | Duplicados del transcriptor ("an an", "Of Of") | Comparar con la transcripción de control: si ella oye una sola, `word_drop` del duplicado (sin cortar video) |

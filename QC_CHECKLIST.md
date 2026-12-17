@@ -37,6 +37,7 @@ Corregido · verificado (con números) · decisiones de contenido · assets falt
 - [ ] `qc_boundaries.py` limpio en cada video (ningún borde dentro de una frase, ningún STUMBLE fuera del guion)
 - [ ] `qc_joints` y `qc_restarts` sobre el proxy: 0 repeticiones fuera del guion
 - [ ] Escuchar cada corte marcado como intencional
+- [ ] `qc_motion_edges.py`: mirar cada borde marcado (nadie tocando la cámara al empezar ni al terminar una toma)
 
 ## Audio de voz
 - [ ] `measure_noise.py` corrido; antes/después escuchado
